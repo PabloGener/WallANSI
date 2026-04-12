@@ -48,6 +48,10 @@ namespace WallANSI
             InitializeComponent();
 
             rtfFondo.Font = new Font("Lucida Console", 10, FontStyle.Regular, GraphicsUnit.Point);
+            rtfBoveda.Font = new Font("Lucida Console", 10, FontStyle.Regular, GraphicsUnit.Point);
+
+            rtfBoveda.LoadFile("boveda.rtf");
+
         }
 
         private void cmdHacer_Click(object sender, EventArgs e)
@@ -65,6 +69,32 @@ namespace WallANSI
             txtSecuencia.Text += rtfFondo.SelectedText;
         }
         
+        private void cmdPegar_Click(object sender, EventArgs e)
+        {
+            txtSecuencia.SelectAll();
+            txtSecuencia.Copy();
+
+            rtfBoveda.Select(rtfBoveda.TextLength, 0);
+            rtfBoveda.Paste();
+
+            rtfBoveda.Select(0, 0);
+
+        }
+        
+        private void cmdGuardarBoveda_Click(object sender, EventArgs e)
+        {
+            rtfBoveda.SaveFile("boveda.rtf");
+        }
+        
+        private void cmdCerrarBoveda_Click(object sender, EventArgs e)
+        {
+            rtfBoveda.SaveFile("boveda.rtf");
+            gbBoveda.Visible = false;
+        }
+        
+
+
+
         //////////////////////////////////////////////////////////////////////////////////
         ////////////////////////////   METODOS PROPIOS   /////////////////////////////////
         //////////////////////////////////////////////////////////////////////////////////
@@ -79,6 +109,10 @@ namespace WallANSI
                 /// C O L O R  P I C K E R  P A N E L
                 gbColores.Visible = !gbColores.Visible;
                 return true;
+            }
+            else if (keyData == Keys.F3) {
+                /// M O S T R A R   B O V E D A
+                gbBoveda.Visible = !gbBoveda.Visible;
             }
             else if (keyData == Keys.F5) {
                 gbColores.Visible = false;
@@ -161,7 +195,6 @@ namespace WallANSI
             }
         }
 
-
         private void cambiarColorCaracter(object sender, EventArgs e) {
             if (txtSecuencia.SelectionLength == 0) { return; }
 
@@ -215,6 +248,63 @@ namespace WallANSI
                 case 216: return '╪';
                 case 219: return '█';
                 default: return (char)c;
+            }
+        }
+
+        private void frmMain_DragEnter(object sender, DragEventArgs e)
+        {
+            if(e.Data.GetDataPresent(DataFormats.FileDrop)) e.Effect = DragDropEffects.Copy;
+
+        }
+
+        private void frmMain_DragDrop(object sender, DragEventArgs e)
+        {
+            
+
+            string[] archivos = (string[])e.Data.GetData(DataFormats.FileDrop);
+
+            if (archivos.Length == 0) return;
+
+            string rutaArchivo = archivos[0];
+
+            try {
+                string[] lineas = System.IO.File.ReadAllLines(rutaArchivo, Encoding.Default);
+
+                foreach (string linea in lineas) {
+                    hacerUnaLinea(linea);
+
+                }
+                
+                
+
+
+            }
+            catch (Exception ex) {
+                MessageBox.Show("Error al cargar el archivo: " + ex.Message);
+            }
+
+        }
+
+
+        private void hacerUnaLinea(string lineaTXT) {
+            /// AGREGAR LOGICA PARA CONTROLAR CUANTAS LINEAS YA SE AGREGARON
+            /// E INSERTAR MAS CARACTERES EN LA LINEA SIGUIENTE AL LLEGAR A 80 COLUMNAS
+            /// 
+
+            string lineaTXTa = lineaTXT.Length >= 50
+            ? lineaTXT.Substring(0, 50)
+            : lineaTXT.PadRight(50, ' ');
+
+            int s = 15;
+
+            
+            foreach (char c in lineaTXTa) {
+                rtfFondo.Select(s, 1);
+                rtfFondo.SelectedText = c.ToString();
+
+                rtfFondo.Select(s, 1);
+                rtfFondo.SelectionColor = Color.White;
+                s++;
             }
         }
 
